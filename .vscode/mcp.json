@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "coolify-mcp-server": {
+      "type": "stdio",
+      "command": "npm",
+      "args": ["run", "dev"]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  coolify:
+    image: ghcr.io/coollabsio/coolify:latest
+    container_name: coolify-demo
+    restart: unless-stopped
+    ports:
+      - "8000:8080"   # Coolify web interface (nginx runs on 8080 inside container)
+      - "8443:443"    # HTTPS (if configured)
+    volumes:
+      - coolify_data:/data
+      - coolify_ssh:/var/www/html/storage/app/ssh
+      - coolify_applications:/var/www/html/storage/app/applications
+      - coolify_databases:/var/www/html/storage/app/databases
+      - coolify_services:/var/www/html/storage/app/services
+      - coolify_backups:/var/www/html/storage/app/backups
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_KEY=base64:N23YO5xem3ZxmKKMgAGXxsAOhgONVq8c6Uw5hduWcEU=
+      - APP_URL=http://localhost:8000
+      - DB_CONNECTION=pgsql
+      - DB_HOST=coolify-db
+      - DB_PORT=5432
+      - DB_DATABASE=coolify
+      - DB_USERNAME=coolify
+      - DB_PASSWORD=coolify_demo_password
+      - REDIS_HOST=coolify-redis
+      - REDIS_PORT=6379
+      - PUSHER_APP_ID=coolify
+      - PUSHER_APP_KEY=coolify
+      - PUSHER_APP_SECRET=coolify
+      - PUSHER_HOST=soketi
+      - PUSHER_PORT=6001
+      - PUSHER_SCHEME=http
+      - COOLIFY_AUTO_INSTALL=true
+      - COOLIFY_INITIAL_EMAIL=admin@coolify.local
+      - COOLIFY_INITIAL_PASSWORD=password123
+    networks:
+      - coolify-demo
+    depends_on:
+      - coolify-redis
+      - coolify-db
+
+  # Redis for caching and sessions
+  coolify-redis:
+    image: redis:7-alpine
+    container_name: coolify-demo-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --replica-read-only no --timeout 0 --tcp-keepalive 0 --maxmemory-policy noeviction
+    volumes:
+      - coolify_redis_data:/data
+    networks:
+      - coolify-demo
+
+  # PostgreSQL database
+  coolify-db:
+    image: postgres:15-alpine
+    container_name: coolify-demo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: coolify
+      POSTGRES_USER: coolify
+      POSTGRES_PASSWORD: coolify_demo_password
+    volumes:
+      - coolify_postgres_data:/var/lib/postgresql/data
+    networks:
+      - coolify-demo
+
+  # Soketi for WebSocket connections
+  soketi:
+    image: quay.io/soketi/soketi:1.4-16-alpine
+    container_name: coolify-demo-soketi
+    restart: unless-stopped
+    ports:
+      - "6001:6001"
+    environment:
+      SOKETI_DEBUG: false
+      SOKETI_DEFAULT_APP_ID: coolify
+      SOKETI_DEFAULT_APP_KEY: coolify
+      SOKETI_DEFAULT_APP_SECRET: coolify
+    networks:
+      - coolify-demo
+
+volumes:
+  coolify_data:
+  coolify_ssh:
+  coolify_applications:
+  coolify_databases:
+  coolify_services:
+  coolify_backups:
+  coolify_redis_data:
+  coolify_postgres_data:
+
+networks:
+  coolify-demo:
+    driver: bridge
