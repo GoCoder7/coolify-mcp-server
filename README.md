@@ -4,6 +4,10 @@ A **4-tool unified** Model Context Protocol (MCP) server for [Coolify](https://c
 
 **🎯 Optimized for VS Code's 128-tool limit with 87% reduction (19→4 tools)**
 
+<a href="https://glama.ai/mcp/servers/@GoCoder7/coolify-mcp-server">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@GoCoder7/coolify-mcp-server/badge" alt="Coolify Server MCP server" />
+</a>
+
 ## Features
 
 ### 🚀 Application Management
